@@ -1,0 +1,30 @@
+# Simulation waveforms, logs, and generated stats
+*.vcd
+*.fst
+*.wlf
+*.fsdb
+*.trn
+*.dsn
+*.log
+*_stats.json
+
+# svlang lint temporary cache
+.svlang_lint_cache/
+
+# Common simulator build/output directories
+work/
+transcript
+vsim.wlf
+csrc/
+simv*
+xcelium.d/
+obj_dir/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
