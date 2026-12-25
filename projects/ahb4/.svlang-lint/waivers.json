@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "waivers": [
+    {
+      "rule": "SVL-RND-002",
+      "path": "*ahb_random_seq.svh",
+      "reason": "SVPP_COMPAT fallback uses $urandom/$urandom_range because Microsoft Store SV++ builds with SVPP_ENABLE_CRAVE=OFF; preserves --seed reproducibility. Accellera UVM 1.2 branch uses tr.randomize().",
+      "owner": "kubavatyash"
+    },
+    {
+      "rule": "UVM-SEQ-021",
+      "file": "tb/svpp_compat/uvm_svpp_pkg.sv",
+      "line": 101,
+      "reason": "Inside the SVPP_COMPAT UVM runtime itself, uvm_object::copy() must delegate to the do_copy() hook.",
+      "owner": "kubavatyash"
+    },
+    {
+      "rule": "UVM-FAC-007",
+      "file": "tb/svpp_compat/uvm_svpp_pkg.sv",
+      "line": 686,
+      "reason": "uvm_root is the top-level hierarchy root component in UVM and must be instantiated with parent = null.",
+      "owner": "kubavatyash"
+    },
+    {
+      "rule": "SVL-COV-001",
+      "path": "*ahb_coverage_monitor.svh",
+      "line": 15,
+      "reason": "svlang 0.10.5 false positive: ahb4_cg is instantiated with ahb4_cg = new() in new() and sampled via ahb4_cg.sample(t) in write().",
+      "owner": "kubavatyash"
+    }
+  ]
+}

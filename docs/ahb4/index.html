@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AHB4 svlang Lint Report: SV++ Compat vs Accellera UVM 1.2</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --accent: #0f4c81; --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+    --err: #b91c1c; --err-bg: #fee2e2; --info: #1d4ed8; --info-bg: #dbeafe;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #0f4c81 100%); color: #fff; padding: 32px 24px 28px; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  header h1 { margin: 0 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+  header code { background: rgba(255,255,255,0.16); color: #fff; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: #f8fafc; }
+  main { padding: 24px 0 48px; }
+  h2 { font-size: 18px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--border); color: var(--text); }
+  h3 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi-value { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
+  .kpi-value .arrow { color: var(--muted); font-weight: 400; font-size: 18px; margin: 0 4px; }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+  .good { color: var(--ok); }
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .chart-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+  .chart-label { font-size: 11.5px; fill: #334155; font-weight: 500; }
+  .chart-val { font-size: 11px; fill: #0f172a; font-weight: 600; }
+  .chart-legend { font-size: 11px; fill: #475569; }
+  .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .diff-grid ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+  .diff-grid li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: #334155; position: sticky; top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.zero { color: var(--ok); font-weight: 600; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  .sev { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .sev-error { background: var(--err-bg); color: var(--err); }
+  .sev-warning { background: var(--warn-bg); color: var(--warn); }
+  .sev-info { background: var(--info-bg); color: var(--info); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-info { background: var(--info-bg); color: var(--info); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .toolbar select, .toolbar input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; color: var(--text); }
+  .toolbar input { flex: 1; min-width: 220px; }
+  .table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .msg { white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+  .sim-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .sim-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .sim-box .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>AHB4 <code>svlang</code> Lint &amp; Accellera UVM 1.2 Comparison Report</h1>
+    <p>Before/after static analysis audit comparing SV++ Store compatibility mode (<code>sim/filelist_svpp.f</code>) against unmodified Accellera UVM 1.2 (<code>sim/filelist_uvm.f</code>).</p>
+    <div class="meta-row">
+      <span class="pill">Linter: svlang 0.10.5 (mayurkubavat/svlang)</span>
+      <span class="pill">Simulator: SV++ 1.12.0 (Microsoft Store)</span>
+      <span class="pill">UVM Library: Accellera UVM 1.2</span>
+      <span class="pill">Top Module: tb_top</span>
+      <span class="pill">Date: 2026-12-25</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <h2>1. Executive Summary</h2>
+  <div class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">SVPP_COMPAT Mode (All Files)</div>
+      <div class="kpi-value">18<span class="arrow">&rarr;</span><span class="good">0</span></div>
+      <div class="kpi-sub">0E/16W/2I &rarr; <b>0E/0W/0I</b> (16 waived) &middot; <code>svlang check</code>: 0E/0W</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Accellera UVM 1.2 Mode</div>
+      <div class="kpi-value">6<span class="arrow">&rarr;</span><span class="good">0</span></div>
+      <div class="kpi-sub">0E/4W/2I &rarr; <b>0E/0W/0I</b> (1 waived) &middot; <code>svlang check</code>: 0E/0W</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">RTL (ahb4_slave_dut.sv)</div>
+      <div class="kpi-value good">0E / 0W</div>
+      <div class="kpi-sub">Default preset: 2W &rarr; <b>0/0/0</b> &middot; <code>--preset all</code>: 2W/52I &rarr; 0W/51I</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">SV++ Simulation Regression</div>
+      <div class="kpi-value good">PASS</div>
+      <div class="kpi-sub"><code>ahb_full_test</code> (seed 42) &middot; 197/197 beats &middot; 1,048 SVA &middot; 100.0% cov</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card"><svg viewBox="0 0 560 200" class="chart-svg" role="img" aria-label="Total Findings: Before vs After Fixes">
+<text x="0" y="18" class="chart-title">Total Findings: Before vs After Fixes</text>
+<text x="165" y="51" text-anchor="end" class="chart-label">SVPP_COMPAT (Before)</text>
+<rect x="175" y="38" width="290" height="18" rx="4" fill="#eef2f6"/>
+<rect x="175" y="38" width="257.8" height="18" rx="3" fill="#d97706"><title>16</title></rect>
+<rect x="432.8" y="38" width="32.2" height="18" rx="3" fill="#2563eb"><title>2</title></rect>
+<text x="471" y="51" class="chart-val">18 (0E / 16W / 2I)</text>
+<text x="165" y="85" text-anchor="end" class="chart-label">SVPP_COMPAT (After)</text>
+<rect x="175" y="72" width="290" height="18" rx="4" fill="#eef2f6"/>
+<text x="181" y="85" class="chart-val">0 (0E / 0W / 0I)</text>
+<text x="165" y="119" text-anchor="end" class="chart-label">UVM 1.2 (Before)</text>
+<rect x="175" y="106" width="290" height="18" rx="4" fill="#eef2f6"/>
+<rect x="175" y="106" width="64.4" height="18" rx="3" fill="#d97706"><title>4</title></rect>
+<rect x="239.4" y="106" width="32.2" height="18" rx="3" fill="#2563eb"><title>2</title></rect>
+<text x="277.6" y="119" class="chart-val">6 (0E / 4W / 2I)</text>
+<text x="165" y="153" text-anchor="end" class="chart-label">UVM 1.2 (After)</text>
+<rect x="175" y="140" width="290" height="18" rx="4" fill="#eef2f6"/>
+<text x="181" y="153" class="chart-val">0 (0E / 0W / 0I)</text>
+<rect x="175" y="183" width="10" height="10" rx="2" fill="#dc2626"/><text x="189" y="192" class="chart-legend">Error</text>
+<rect x="253" y="183" width="10" height="10" rx="2" fill="#d97706"/><text x="267" y="192" class="chart-legend">Warning</text>
+<rect x="331" y="183" width="10" height="10" rx="2" fill="#2563eb"/><text x="345" y="192" class="chart-legend">Info</text>
+</svg>
+</div>
+    <div class="card"><svg viewBox="0 0 560 200" class="chart-svg" role="img" aria-label="AHB4 RTL + TB Only (Excluding tb/svpp_compat)">
+<text x="0" y="18" class="chart-title">AHB4 RTL + TB Only (Excluding tb/svpp_compat)</text>
+<text x="165" y="51" text-anchor="end" class="chart-label">SVPP_COMPAT (Before)</text>
+<rect x="175" y="38" width="290" height="18" rx="4" fill="#eef2f6"/>
+<rect x="175" y="38" width="253.8" height="18" rx="3" fill="#d97706"><title>14</title></rect>
+<rect x="428.8" y="38" width="36.2" height="18" rx="3" fill="#2563eb"><title>2</title></rect>
+<text x="471" y="51" class="chart-val">16 (0E / 14W / 2I)</text>
+<text x="165" y="85" text-anchor="end" class="chart-label">SVPP_COMPAT (After)</text>
+<rect x="175" y="72" width="290" height="18" rx="4" fill="#eef2f6"/>
+<text x="181" y="85" class="chart-val">0 (0E / 0W / 0I)</text>
+<text x="165" y="119" text-anchor="end" class="chart-label">UVM 1.2 (Before)</text>
+<rect x="175" y="106" width="290" height="18" rx="4" fill="#eef2f6"/>
+<rect x="175" y="106" width="72.5" height="18" rx="3" fill="#d97706"><title>4</title></rect>
+<rect x="247.5" y="106" width="36.2" height="18" rx="3" fill="#2563eb"><title>2</title></rect>
+<text x="289.7" y="119" class="chart-val">6 (0E / 4W / 2I)</text>
+<text x="165" y="153" text-anchor="end" class="chart-label">UVM 1.2 (After)</text>
+<rect x="175" y="140" width="290" height="18" rx="4" fill="#eef2f6"/>
+<text x="181" y="153" class="chart-val">0 (0E / 0W / 0I)</text>
+<rect x="175" y="183" width="10" height="10" rx="2" fill="#dc2626"/><text x="189" y="192" class="chart-legend">Error</text>
+<rect x="253" y="183" width="10" height="10" rx="2" fill="#d97706"/><text x="267" y="192" class="chart-legend">Warning</text>
+<rect x="331" y="183" width="10" height="10" rx="2" fill="#2563eb"/><text x="345" y="192" class="chart-legend">Info</text>
+</svg>
+</div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <strong>SV++ 1.12.0 Post-Fix Simulation Verification (<code>ahb_full_test</code>, <code>--seed 42</code>)</strong>
+    <div class="sim-grid">
+      <div class="sim-box"><div class="k">Scoreboard</div><div class="v good">197 PASS / 0 FAIL</div></div>
+      <div class="sim-box"><div class="k">Bursts / BUSY Cycles</div><div class="v">73 / 5</div></div>
+      <div class="sim-box"><div class="k">Expected 2-cyc ERROR</div><div class="v">9 beats</div></div>
+      <div class="sim-box"><div class="k">SVA Assertions</div><div class="v good">1,048 PASS / 0 FAIL</div></div>
+      <div class="sim-box"><div class="k">Bin Coverage</div><div class="v good">100.0%</div></div>
+      <div class="sim-box"><div class="k">UVM Reports</div><div class="v good">229I / 0W / 0E / 0F</div></div>
+      <div class="sim-box"><div class="k">Sim End Time</div><div class="v">3,706 ns</div></div>
+    </div>
+    <div class="sub" style="margin-top:8px;">Note: 614 findings inside the bundled Accellera UVM 1.2 library itself are automatically suppressed by <code>svlang lint</code> unless <code>--report-library</code> is passed.</div>
+  </div>
+
+  <h2>2. Rule-by-Rule Matrix (Before &rarr; After)</h2>
+  <div class="card" style="padding:0; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Rule ID / Name</th>
+          <th>Severity</th>
+          <th class="num">SVPP Before</th>
+          <th class="num">SVPP After</th>
+          <th class="num">UVM 1.2 Before</th>
+          <th class="num">UVM 1.2 After</th>
+          <th>Classification / Status</th>
+        </tr>
+      </thead>
+      <tbody>
+<tr><td><code>SVL-COV-001</code><div class="sub">UnreferencedCovergroup</div></td><td><span class="sev sev-warning">WARNING</span></td><td class="num">0</td><td class="num zero">0</td><td class="num">1</td><td class="num zero">0</td><td><span class="badge badge-info">svlang 0.10.5 false positive (waived)</span></td></tr>
+<tr><td><code>SVL-DED-005</code><div class="sub">UnreadClassProperty</div></td><td><span class="sev sev-info">INFO</span></td><td class="num">2</td><td class="num zero">0</td><td class="num">2</td><td class="num zero">0</td><td><span class="badge badge-ok">Shared AHB4 instrumentation (fixed in code)</span></td></tr>
+<tr><td><code>SVL-RND-002</code><div class="sub">GlobalRngInClass</div></td><td><span class="sev sev-warning">WARNING</span></td><td class="num">14</td><td class="num zero">0</td><td class="num">0</td><td class="num zero">0</td><td><span class="badge badge-info">Intentional SVPP_COMPAT fallback (waived)</span></td></tr>
+<tr><td><code>SVL-RND-010</code><div class="sub">RedundantConstraint</div></td><td><span class="sev sev-warning">WARNING</span></td><td class="num">0</td><td class="num zero">0</td><td class="num">3</td><td class="num zero">0</td><td><span class="badge badge-ok">UVM 1.2 constraint refactor (fixed in code)</span></td></tr>
+<tr><td><code>UVM-FAC-007</code><div class="sub">ComponentNullParentInCreate</div></td><td><span class="sev sev-warning">WARNING</span></td><td class="num">1</td><td class="num zero">0</td><td class="num">0</td><td class="num zero">0</td><td><span class="badge badge-info">Compat runtime internal (waived)</span></td></tr>
+<tr><td><code>UVM-SEQ-021</code><div class="sub">DirectDoMethodCall</div></td><td><span class="sev sev-warning">WARNING</span></td><td class="num">1</td><td class="num zero">0</td><td class="num">0</td><td class="num zero">0</td><td><span class="badge badge-info">Compat runtime internal (waived)</span></td></tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Summary of Code Fixes &amp; Waivers Applied</h2>
+  <div class="card" style="padding:0; overflow:auto;">
+    <table>
+      <thead>
+        <tr><th>File(s)</th><th>Change</th><th>Findings Resolved</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>rtl/ahb4_slave_dut.sv</code></td><td>Removed unused <code>HTRANS_IDLE</code>/<code>HTRANS_BUSY</code> localparams; simplified <code>addr[0] != 1'b0</code> to <code>addr[0]</code></td><td>2&times; <code>SVL-DED-012</code>, 1&times; <code>SVL-MNT-046</code></td></tr>
+        <tr><td><code>tb/ahb_agent/ahb_driver.svh</code></td><td>Added <code>report_phase()</code> logging <code>txn_bursts_driven</code> and <code>txn_beats_driven</code></td><td>1&times; <code>SVL-DED-005</code></td></tr>
+        <tr><td><code>tb/ahb_agent/ahb_monitor.svh</code></td><td>Added <code>report_phase()</code> logging <code>txn_mon_cnt</code> and <code>busy_cycles_total</code></td><td>1&times; <code>SVL-DED-005</code></td></tr>
+        <tr><td><code>tb/ahb_agent/ahb_seq_item.svh</code></td><td>Grouped fixed burst-length implications with <code>inside</code> (<code>WRAP4/INCR4</code>, <code>WRAP8/INCR8</code>, <code>WRAP16/INCR16</code>)</td><td>3&times; <code>SVL-RND-010</code></td></tr>
+        <tr><td><code>.svlang-lint/waivers.json</code></td><td>Added 4 owner-attributed waivers matching APB4 convention (Store-build RNG fallback, compat runtime internals, <code>svlang 0.10.5</code> covergroup false positive)</td><td>14&times; <code>SVL-RND-002</code>, <code>UVM-SEQ-021</code>, <code>UVM-FAC-007</code>, <code>SVL-COV-001</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Interactive Findings Explorer</h2>
+  <div class="card">
+    <div class="toolbar">
+      <label for="ds" class="sub" style="font-weight:600;">Dataset:</label>
+      <select id="ds">
+        <option value="uvm_after">Accellera UVM 1.2 — After (0)</option>
+        <option value="svpp_after">SVPP_COMPAT — After (0)</option>
+        <option value="uvm_before">Accellera UVM 1.2 — Before (6)</option>
+        <option value="svpp_before">SVPP_COMPAT — Before (18)</option>
+        <option value="rtl_all_after">RTL --preset all — After (51)</option>
+      </select>
+      <select id="sev">
+        <option value="ALL">All severities</option>
+        <option value="ERROR">ERROR</option>
+        <option value="WARNING">WARNING</option>
+        <option value="INFO">INFO</option>
+      </select>
+      <input id="q" type="search" placeholder="Filter by rule ID, file, or message..." />
+      <span id="shown" class="sub" style="white-space:nowrap;"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Message</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Self-contained offline report generated from machine-readable <code>svlang lint --json</code> outputs and verified with <code>svpp 1.12.0</code>.
+  </footer>
+</main>
+
+<script>
+const DATASETS = {"svpp_after":[],"uvm_after":[],"uvm_before":[{"severity":"WARNING","ruleId":"SVL-COV-001","ruleName":"UnreferencedCovergroup","file":"tb/ahb_agent/ahb_coverage_monitor.svh","line":15,"column":14,"message":"Covergroup \u0027ahb4_cg\u0027 is declared in class \u0027ahb_coverage_monitor\u0027 but is never instantiated with \u0027new()\u0027. Uninstantiated covergroups collect 0 coverage data, masking unverified functional requirements."},{"severity":"INFO","ruleId":"SVL-DED-005","ruleName":"UnreadClassProperty","file":"tb/ahb_agent/ahb_driver.svh","line":18,"column":20,"message":"Class property \u0027txn_beats_driven\u0027 is assigned or updated, but its value is never read in class \u0027ahb_driver\u0027. Unread properties waste heap memory and indicate dead instrumentation or redundant state."},{"severity":"INFO","ruleId":"SVL-DED-005","ruleName":"UnreadClassProperty","file":"tb/ahb_agent/ahb_monitor.svh","line":17,"column":37,"message":"Class property \u0027busy_cycles_total\u0027 is assigned or updated, but its value is never read in class \u0027ahb_monitor\u0027. Unread properties waste heap memory and indicate dead instrumentation or redundant state."},{"severity":"WARNING","ruleId":"SVL-RND-010","ruleName":"RedundantConstraint","file":"tb/ahb_agent/ahb_seq_item.svh","line":48,"column":34,"message":"Duplicate constraint expression \u0027(num_beats == 4)\u0027 in class \u0027ahb_seq_item\u0027. Duplicate constraints bloat the solver constraint graph and increase solver compile overhead without introducing new assertions."},{"severity":"WARNING","ruleId":"SVL-RND-010","ruleName":"RedundantConstraint","file":"tb/ahb_agent/ahb_seq_item.svh","line":50,"column":34,"message":"Duplicate constraint expression \u0027(num_beats == 8)\u0027 in class \u0027ahb_seq_item\u0027. Duplicate constraints bloat the solver constraint graph and increase solver compile overhead without introducing new assertions."},{"severity":"WARNING","ruleId":"SVL-RND-010","ruleName":"RedundantConstraint","file":"tb/ahb_agent/ahb_seq_item.svh","line":52,"column":34,"message":"Duplicate constraint expression \u0027(num_beats == 16)\u0027 in class \u0027ahb_seq_item\u0027. Duplicate constraints bloat the solver constraint graph and increase solver compile overhead without introducing new assertions."}],"svpp_before":[{"severity":"INFO","ruleId":"SVL-DED-005","ruleName":"UnreadClassProperty","file":"tb/ahb_agent/ahb_driver.svh","line":18,"column":20,"message":"Class property \u0027txn_beats_driven\u0027 is assigned or updated, but its value is never read in class \u0027ahb_driver\u0027. Unread properties waste heap memory and indicate dead instrumentation or redundant state."},{"severity":"INFO","ruleId":"SVL-DED-005","ruleName":"UnreadClassProperty","file":"tb/ahb_agent/ahb_monitor.svh","line":17,"column":37,"message":"Class property \u0027busy_cycles_total\u0027 is assigned or updated, but its value is never read in class \u0027ahb_monitor\u0027. Unread properties waste heap memory and indicate dead instrumentation or redundant state."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":25,"column":25,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":26,"column":24,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":27,"column":11,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":29,"column":25,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":32,"column":41,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":38,"column":24,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":39,"column":64,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":40,"column":65,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":45,"column":32,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":48,"column":26,"message":"Invoking global pseudo-random system function \u0027$urandom\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":51,"column":25,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":52,"column":25,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":53,"column":24,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"SVL-RND-002","ruleName":"GlobalRngInClass","file":"tb/ahb_seq/ahb_random_seq.svh","line":57,"column":31,"message":"Invoking global pseudo-random system function \u0027$urandom_range\u0027 inside class \u0027ahb_random_seq\u0027. Global RNG calls consume the process-level PRNG state instead of the object\u0027s hierarchical random stream, destroying simulation seed repeatability and testbench reproducibility. Use \u0027std::randomize()\u0027 or class-scoped RNG."},{"severity":"WARNING","ruleId":"UVM-SEQ-021","ruleName":"DirectDoMethodCall","file":"tb/svpp_compat/uvm_svpp_pkg.sv","line":101,"column":24,"message":"Direct call to do_copy(). The do_* methods are hooks that the UVM policy classes call from copy(); calling them directly skips the policy object (comparer, printer, packer, recorder) and the field automation. Call copy() instead."},{"severity":"WARNING","ruleId":"UVM-FAC-007","ruleName":"ComponentNullParentInCreate","file":"tb/svpp_compat/uvm_svpp_pkg.sv","line":686,"column":52,"message":"Component factory creation \u0027uvm_root::type_id::create(\"\", null)\u0027 passes \u0027null\u0027 as the parent component handle. In UVM methodology (IEEE 1800.2 Â§ 4.3 and IEEE 1800.2 Â§ 4.3), sub-components must specify \u0027this\u0027 as parent to properly integrate into the component hierarchy. Passing \u0027null\u0027 creates an orphaned component excluded from phase traversal, topology reporting, and hierarchical uvm_config_db lookup."}],"rtl_all_after":[{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":42,"column":30,"message":"Unsized decimal literal \u002732\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d32) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":43,"column":30,"message":"Unsized decimal literal \u002732\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d32) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":126,"column":14,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":126,"column":16,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":127,"column":14,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":127,"column":16,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-MNT-006","ruleName":"ManualBitFieldSlicing","file":"rtl/ahb4_slave_dut.sv","line":142,"column":18,"message":"\u0027res\u0027 is sliced into 6 fixed fields ([15:0], [15:8], [23:16], [31:16], [31:24], [7:0]). The layout is spread over these numbers and breaks quietly when one changes. Declare a packed struct with named fields and use it (or cast to it) instead."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":142,"column":22,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-MNT-006","ruleName":"ManualBitFieldSlicing","file":"rtl/ahb4_slave_dut.sv","line":142,"column":31,"message":"\u0027wr_val\u0027 is sliced into 6 fixed fields ([15:0], [15:8], [23:16], [31:16], [31:24], [7:0]). The layout is spread over these numbers and breaks quietly when one changes. Declare a packed struct with named fields and use it (or cast to it) instead."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":142,"column":38,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":143,"column":22,"message":"Unsized decimal literal \u002715\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d15) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":143,"column":25,"message":"Unsized decimal literal \u00278\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d8) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":143,"column":38,"message":"Unsized decimal literal \u002715\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d15) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":143,"column":41,"message":"Unsized decimal literal \u00278\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d8) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":144,"column":22,"message":"Unsized decimal literal \u002723\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d23) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":144,"column":25,"message":"Unsized decimal literal \u002716\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d16) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":144,"column":38,"message":"Unsized decimal literal \u002723\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d23) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":144,"column":41,"message":"Unsized decimal literal \u002716\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d16) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":145,"column":22,"message":"Unsized decimal literal \u002731\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d31) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":145,"column":25,"message":"Unsized decimal literal \u002724\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d24) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":145,"column":38,"message":"Unsized decimal literal \u002731\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d31) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":145,"column":41,"message":"Unsized decimal literal \u002724\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d24) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":150,"column":30,"message":"Unsized decimal literal \u002715\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d15) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":150,"column":46,"message":"Unsized decimal literal \u002715\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d15) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":151,"column":30,"message":"Unsized decimal literal \u002731\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d31) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":151,"column":33,"message":"Unsized decimal literal \u002716\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d16) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":151,"column":46,"message":"Unsized decimal literal \u002731\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d31) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":151,"column":49,"message":"Unsized decimal literal \u002716\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d16) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":193,"column":33,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":193,"column":35,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":31,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":33,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":47,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":49,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":65,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":194,"column":67,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":209,"column":27,"message":"Unsized decimal literal \u002756\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d56) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":242,"column":49,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":242,"column":51,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":264,"column":49,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":264,"column":51,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":267,"column":35,"message":"Unsized decimal literal \u00273\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d3) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":267,"column":37,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":275,"column":29,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":275,"column":31,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":284,"column":31,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":284,"column":33,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":286,"column":36,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":286,"column":38,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":300,"column":42,"message":"Unsized decimal literal \u00277\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d7) to guarantee deterministic signedness and width sizing."},{"severity":"INFO","ruleId":"SVL-STY-008","ruleName":"ExplicitLiteralWidth","file":"rtl/ahb4_slave_dut.sv","line":300,"column":44,"message":"Unsized decimal literal \u00272\u0027 lacks explicit bit-width specification. Specify explicit bit-width (e.g. 32\u0027d2) to guarantee deterministic signedness and width sizing."}]};
+const dsEl = document.getElementById('ds');
+const sevEl = document.getElementById('sev');
+const qEl = document.getElementById('q');
+const rowsEl = document.getElementById('rows');
+const shownEl = document.getElementById('shown');
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function render(){
+  const list = DATASETS[dsEl.value] || [];
+  const sev = sevEl.value;
+  const q = qEl.value.trim().toLowerCase();
+  const filtered = list.filter(d => (sev === 'ALL' || d.severity === sev) && (!q || (d.ruleId + ' ' + d.ruleName + ' ' + d.file + ' ' + d.message).toLowerCase().includes(q)));
+  shownEl.textContent = filtered.length + ' of ' + list.length + ' shown';
+  if(!filtered.length){ rowsEl.innerHTML = '<tr><td colspan="4" class="sub" style="text-align:center;padding:24px;">No findings in this view.</td></tr>'; return; }
+  rowsEl.innerHTML = filtered.map(d => {
+    const cls = 'sev-' + d.severity.toLowerCase();
+    return '<tr><td><span class="sev ' + cls + '">' + esc(d.severity) + '</span></td><td><code>' + esc(d.ruleId) + '</code><div class="sub">' + esc(d.ruleName) + '</div></td><td><code>' + esc(d.file) + ':' + d.line + ':' + d.column + '</code></td><td class="msg">' + esc(d.message) + '</td></tr>';
+  }).join('');
+}
+dsEl.addEventListener('change', render);
+sevEl.addEventListener('change', render);
+qEl.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
